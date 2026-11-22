@@ -3342,3 +3342,21 @@ repo-core-incomplete-parked-archive = { $count ->
         [one] A put-aside was interrupted before its archive was complete. The merge was never cleared from the worktree, so nothing is lost. Its leftovers can be removed: the folder { $path } and the ref { $ref }.
        *[other] { $count } put-asides were interrupted before their archives were complete. Their merges were never cleared from the worktree, so nothing is lost. Their leftovers can be removed, the first being the folder { $path } and the ref { $ref }.
     }
+repo-core-4244 = This commit
+repo-core-4245 = Create worktree from
+repo-core-4246 = Reset { $name } to this commit
+repo-core-4247 = Explain branch changes (Preview)
+repo-core-4248 = Rename { $name }
+repo-core-4249 = Copy branch name
+repo-core-4250 = Copy commit SHA
+repo-core-4251 = branch: { $name }
+repo-core-4252 = this commit on remote: { $remote }
+repo-core-4253 = Pin to left
+repo-core-4254 = Create annotated tag here…
+repo-core-4255 = More actions
+repo-core-4256 = Delete { $name }
+repo-core-4257 = Delete { $name } and { $name2 }
+repo-core-4258 = Checkout
+repo-core-4259 = No local branch at this commit
+repo-core-4260 = No remote-tracking branch here
+repo-core-4261 = Set Upstream

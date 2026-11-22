@@ -3345,3 +3345,21 @@ repo-core-incomplete-parked-archive = { $count ->
         [one] Ein Beiseitelegen wurde unterbrochen, bevor sein Archiv vollständig war. Der Merge wurde nie aus dem Arbeitsverzeichnis entfernt, es geht also nichts verloren. Die Reste können entfernt werden: der Ordner { $path } und die Ref { $ref }.
        *[other] { $count } Beiseitelegen wurden unterbrochen, bevor ihre Archive vollständig waren. Ihre Merges wurden nie aus dem Arbeitsverzeichnis entfernt, es geht also nichts verloren. Die Reste können entfernt werden, zuerst der Ordner { $path } und die Ref { $ref }.
     }
+repo-core-4244 = Dieser Commit
+repo-core-4245 = Arbeitsbaum erstellen aus
+repo-core-4246 = { $name } hierher zurücksetzen
+repo-core-4247 = Branch-Änderungen erklären (Vorschau)
+repo-core-4248 = { $name } umbenennen
+repo-core-4249 = Branch-Namen kopieren
+repo-core-4250 = Commit-SHA kopieren
+repo-core-4251 = Branch: { $name }
+repo-core-4252 = Dieser Commit auf { $remote }
+repo-core-4253 = Nach links anheften
+repo-core-4254 = Annotierten Tag hier erstellen…
+repo-core-4255 = Weitere Aktionen
+repo-core-4256 = { $name } löschen
+repo-core-4257 = { $name } und { $name2 } löschen
+repo-core-4258 = Auschecken
+repo-core-4259 = Kein lokaler Branch an diesem Commit
+repo-core-4260 = Kein Remote-Tracking-Branch hier
+repo-core-4261 = Upstream festlegen
