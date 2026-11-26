@@ -90,7 +90,6 @@ impl RepoTab {
                 if !self.work.conflicted.is_empty() {
                     self.conflicted_list(ui, acts);
                 }
-                self.agent_turns(ui, acts);
                 self.unstaged_list(ui, acts);
                 self.staged_list(ui, acts);
                 self.cochange_hints(ui, acts);
@@ -322,9 +321,6 @@ impl RepoTab {
                 RowClick::None | RowClick::Pick => {}
             },
         );
-        if staged.is_empty() {
-            empty_hint(ui, crate::i18n::text("repo-core-0846"));
-        }
     }
 }
 
