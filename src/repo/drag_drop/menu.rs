@@ -158,11 +158,11 @@ impl RepoTab {
                 crate::theme::menu_style(ui.style_mut());
                 ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
                 egui::Frame::menu(ui.style()).show(ui, |ui| {
-                    ui.set_min_width(220.0);
+                    ui.set_min_width(180.0);
                     ui.horizontal(|ui| {
-                        ui.add_space(16.0);
-                        ui.label(RichText::new(&menu.title).size(11.5).color(t.text_faint));
-                        ui.add_space(16.0);
+                        ui.add_space(10.0);
+                        ui.label(RichText::new(&menu.title).size(10.5).color(t.text_faint));
+                        ui.add_space(10.0);
                     });
                     ui.add_space(6.0);
                     ui.separator();

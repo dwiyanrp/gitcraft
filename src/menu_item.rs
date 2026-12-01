@@ -6,8 +6,10 @@ use egui::{Response, RichText, Ui, WidgetText};
 use crate::keymap::{self, Command};
 use crate::theme::Tokens;
 
+/// Size of icons painted in context-menu rows.
+const MENU_ICON_SIZE: f32 = 12.0;
 /// The widest a reason under an entry gets before it wraps.
-const REASON_WIDTH: f32 = 280.0;
+const REASON_WIDTH: f32 = 220.0;
 
 /// A context menu opened with the pointer or Shift+F10 while its control has focus.
 /// Keyboard openings stay anchored to the control until dismissed, independent of the pointer.
@@ -114,7 +116,11 @@ impl<'a> MenuItem<'a> {
         let t = Tokens::get(ui.ctx());
         let enabled = self.enabled && self.refused.is_none();
         let mut button = egui::Button::image_and_text(
-            crate::icons::image(self.icon, 14.0, if enabled { t.icon } else { t.text_faint }),
+            crate::icons::image(
+                self.icon,
+                MENU_ICON_SIZE,
+                if enabled { t.icon } else { t.text_faint },
+            ),
             self.label.clone(),
         );
         if let Some(selected) = self.selected {
@@ -174,16 +180,17 @@ impl<'a> MenuItem<'a> {
 fn reason(ui: &mut Ui, why: &str) {
     let t = Tokens::get(ui.ctx());
     let pad = ui.spacing().button_padding.x as i8;
+    let icon_gap = (MENU_ICON_SIZE + ui.spacing().item_spacing.x) as i8;
     egui::Frame::new()
         .inner_margin(egui::Margin {
-            left: pad + 22,
+            left: pad + icon_gap,
             right: pad,
             top: -2,
-            bottom: 5,
+            bottom: 3,
         })
         .show(ui, |ui| {
             ui.set_max_width(REASON_WIDTH);
-            ui.add(egui::Label::new(RichText::new(why).size(11.0).color(t.text_faint)).wrap());
+            ui.add(egui::Label::new(RichText::new(why).size(10.0).color(t.text_faint)).wrap());
         });
 }
 
@@ -206,7 +213,7 @@ pub(crate) fn bounded_menu<R>(
     let room = ui.ctx().content_rect().size();
     // Leave a second column for hover submenus: a full-window parent would force the
     // child over its siblings, making sibling hover targets impossible to reach.
-    let width = (room.x * 0.5 - 40.0).clamp(1.0, 360.0);
+    let width = (room.x * 0.5 - 40.0).clamp(1.0, 280.0);
     ui.set_max_width(width);
     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
     content(ui)
