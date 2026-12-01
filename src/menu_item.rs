@@ -1,7 +1,7 @@
 //! A context-menu entry: the key that does the same, small on its right, and, when it can't be
 //! used, why in small text under it rather than only in a tooltip.
 
-use egui::{Response, RichText, Ui, WidgetText};
+use egui::{Color32, Response, RichText, Ui, WidgetText};
 
 use crate::keymap::{self, Command};
 use crate::theme::Tokens;
@@ -45,7 +45,7 @@ pub(crate) fn context(response: &Response) -> egui::Popup<'_> {
 pub(crate) struct MenuItem<'a> {
     label: WidgetText,
     icon: &'static str,
-    annotation: Option<WidgetText>,
+    annotation_icon: Option<(&'static str, Color32)>,
     selected: Option<bool>,
     enabled: bool,
     keys: Option<Command>,
@@ -59,7 +59,7 @@ impl<'a> MenuItem<'a> {
         Self {
             label: label.into(),
             icon: "command",
-            annotation: None,
+            annotation_icon: None,
             selected: None,
             enabled: true,
             keys: None,
@@ -78,8 +78,8 @@ impl<'a> MenuItem<'a> {
         self
     }
 
-    pub(crate) fn annotation(mut self, text: impl Into<WidgetText>) -> Self {
-        self.annotation = Some(text.into());
+    pub(crate) fn annotation_icon(mut self, icon: &'static str, color: Color32) -> Self {
+        self.annotation_icon = Some((icon, color));
         self
     }
 
@@ -126,8 +126,8 @@ impl<'a> MenuItem<'a> {
         if let Some(selected) = self.selected {
             button = button.selected(selected);
         }
-        if let Some(text) = &self.annotation {
-            button = button.right_text(text.clone());
+        if let Some((icon, color)) = self.annotation_icon {
+            button = button.right_text(crate::icons::image(icon, MENU_ICON_SIZE, color));
         }
         if let Some(command) = self.keys {
             button = button.shortcut_text(keymap::label(ui.ctx(), command));

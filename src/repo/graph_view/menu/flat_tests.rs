@@ -93,12 +93,7 @@ fn right_click_shows_the_flat_gitkraken_style_list() {
     ] {
         h.get_by_label(label);
     }
-    for hidden in ["Cherry pick commit", "Cherry pick commit checking…"] {
-        assert!(
-            h.query_by_label(hidden).is_none(),
-            "unexpected item: {hidden}"
-        );
-    }
+    assert!(h.query_by_label("Cherry pick commit").is_none());
 }
 
 #[test]
@@ -233,8 +228,8 @@ fn flat_menu_on_commit_without_branch_shows_commit_actions() {
         "Checkout this commit",
         "Create worktree from this commit…",
         "Create branch here…",
-        "Cherry pick commit checking…",
-        "Rebase dev onto this commit checking…",
+        "Cherry pick commit",
+        "Rebase dev onto this commit",
         "Reset dev to this commit ⏵",
         "Revert commit",
     ] {
@@ -305,13 +300,13 @@ fn flat_menu_on_other_branch_commit_shows_integration_and_cherry_pick() {
 
     for label in [
         "Fast-forward main to b",
-        "Merge b into main checking…",
-        "Rebase main onto b checking…",
+        "Merge b into main",
+        "Rebase main onto b",
         "Interactive rebase main onto b…",
         "Checkout ⏵",
         "Create worktree from ⏵",
         "Create branch here…",
-        "Cherry pick commit checking…",
+        "Cherry pick commit",
         "Reset main to this commit ⏵",
         "Revert commit",
     ] {
@@ -353,13 +348,13 @@ fn flat_menu_on_remote_only_commit_shows_remote_integration_and_submenus() {
 
     for label in [
         "Fast-forward main to origin/dev",
-        "Merge origin/dev into main checking…",
-        "Rebase main onto origin/dev checking…",
+        "Merge origin/dev into main",
+        "Rebase main onto origin/dev",
         "Interactive rebase main onto origin/dev…",
         "Checkout ⏵",
         "Create worktree from ⏵",
         "Create branch here…",
-        "Cherry pick commit checking…",
+        "Cherry pick commit",
         "Reset main to this commit ⏵",
         "Revert commit",
     ] {
@@ -413,12 +408,12 @@ fn flat_menu_on_ancestor_remote_branch_hides_fast_forward_and_merge() {
     h.run();
 
     for label in [
-        "Rebase main onto origin/dev checking…",
+        "Rebase main onto origin/dev",
         "Interactive rebase main onto origin/dev…",
         "Checkout ⏵",
         "Create worktree from ⏵",
         "Create branch here…",
-        "Cherry pick commit checking…",
+        "Cherry pick commit",
         "Reset main to this commit ⏵",
         "Revert commit",
     ] {
@@ -426,7 +421,7 @@ fn flat_menu_on_ancestor_remote_branch_hides_fast_forward_and_merge() {
     }
     for hidden in [
         "Fast-forward main to origin/dev",
-        "Merge origin/dev into main checking…",
+        "Merge origin/dev into main",
         "Pull (fast-forward if possible)",
         "Push",
         "Set Upstream",
@@ -457,10 +452,5 @@ fn flat_menu_on_head_hides_cherry_pick() {
     h.get_by_label("Commit row").click_secondary();
     h.run();
 
-    for hidden in ["Cherry pick commit", "Cherry pick commit checking…"] {
-        assert!(
-            h.query_by_label(hidden).is_none(),
-            "unexpected item: {hidden}"
-        );
-    }
+    assert!(h.query_by_label("Cherry pick commit").is_none());
 }

@@ -17,22 +17,16 @@ fn done(outcome: Outcome, commits: usize, mergiraf: Vec<Mergiraf>) -> Check {
 }
 
 #[test]
-fn labels_say_how_it_would_go() {
+fn indicators_reflect_how_it_would_go() {
     let clean = done(Outcome::Clean { changes: true }, 0, Vec::new());
-    assert_eq!(
-        label(Op::Merge, &clean),
-        Some(("applies cleanly".to_owned(), Tone::Good))
-    );
+    assert_eq!(indicator(Op::Merge, &clean), Some(("check", Tone::Good)));
     let nothing = done(Outcome::Clean { changes: false }, 1, Vec::new());
     assert_eq!(
-        label(Op::CherryPick, &nothing),
-        Some(("already applied".to_owned(), Tone::Faint))
+        indicator(Op::CherryPick, &nothing),
+        Some(("check", Tone::Faint))
     );
-    assert_eq!(label(Op::Rebase, &nothing).map(|l| l.1), Some(Tone::Good));
-    assert_eq!(
-        label(Op::Merge, &nothing),
-        Some(("already merged".to_owned(), Tone::Faint))
-    );
+    assert_eq!(indicator(Op::Rebase, &nothing), Some(("check", Tone::Good)));
+    assert_eq!(indicator(Op::Merge, &nothing), Some(("check", Tone::Faint)));
     let three = done(
         Outcome::Conflicts {
             files: vec![file("a", &[]), file("b", &[]), file("c", &[])],
@@ -42,18 +36,125 @@ fn labels_say_how_it_would_go() {
         Vec::new(),
     );
     assert_eq!(
-        label(Op::Merge, &three),
-        Some(("conflicts in 3 files".to_owned(), Tone::Warn))
+        indicator(Op::Merge, &three),
+        Some(("circle-alert", Tone::Warn))
     );
     let unsure = done(Outcome::Unsure("x".into()), 200, Vec::new());
     assert_eq!(
-        label(Op::Rebase, &unsure),
-        Some(("may conflict".to_owned(), Tone::Warn))
+        indicator(Op::Rebase, &unsure),
+        Some(("circle-alert", Tone::Warn))
     );
-    assert_eq!(label(Op::Merge, &Check::Unavailable("old".into())), None);
     assert_eq!(
-        label(Op::Merge, &Check::Checking).map(|l| l.1),
-        Some(Tone::Faint)
+        indicator(Op::Merge, &Check::Unavailable("old".into())),
+        None
+    );
+    assert_eq!(
+        indicator(Op::Merge, &Check::Failed("err".into())),
+        Some(("circle-alert", Tone::Faint))
+    );
+    assert_eq!(
+        indicator(Op::Merge, &Check::Checking),
+        Some(("refresh-cw", Tone::Faint))
+    );
+}
+
+#[test]
+fn conflict_button_paints_colored_icons_without_status_text() {
+    let ctx = egui::Context::default();
+    egui_extras::install_image_loaders(&ctx);
+    crate::svg::install(&ctx);
+    let mut tab = RepoTab::new_deferred("/nonexistent/conflict-icons".into(), &ctx);
+    let head = "a".repeat(40);
+    let clean_hash = "b".repeat(40);
+    let conflict_hash = "c".repeat(40);
+    tab.refs.head = head.clone();
+    if let Ok(mut inner) = tab.conflict_checks.inner.lock() {
+        inner.entries.insert(
+            Key::new(Op::Rebase, &head, &clean_hash),
+            Entry {
+                asked: 1,
+                check: done(Outcome::Clean { changes: true }, 1, Vec::new()),
+                failed: None,
+            },
+        );
+        inner.entries.insert(
+            Key::new(Op::CherryPick, &head, &conflict_hash),
+            Entry {
+                asked: 2,
+                check: done(
+                    Outcome::Conflicts {
+                        files: vec![file("a.rs", &["contents"])],
+                        stop: None,
+                    },
+                    0,
+                    Vec::new(),
+                ),
+                failed: None,
+            },
+        );
+    }
+
+    let t = Tokens::get(&ctx);
+    let mut texts = Vec::new();
+    let mut icon_colors = Vec::new();
+    let started = Instant::now();
+    while started.elapsed() < Duration::from_secs(5) {
+        let out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            tab.conflict_button(
+                ui,
+                "Cherry pick commit".to_owned(),
+                true,
+                Op::CherryPick,
+                &conflict_hash,
+            );
+            tab.conflict_button(
+                ui,
+                "Rebase dev onto this commit".to_owned(),
+                true,
+                Op::Rebase,
+                &clean_hash,
+            );
+        });
+        texts.clear();
+        icon_colors.clear();
+        fn collect(shape: &egui::Shape, texts: &mut Vec<String>, colors: &mut Vec<egui::Color32>) {
+            match shape {
+                egui::Shape::Text(t) => texts.push(t.galley.job.text.clone()),
+                egui::Shape::Rect(r) if r.fill_texture_id() != egui::TextureId::default() => {
+                    colors.push(r.fill);
+                }
+                egui::Shape::Vec(v) => v.iter().for_each(|s| collect(s, texts, colors)),
+                _ => {}
+            }
+        }
+        for shape in &out.shapes {
+            collect(&shape.shape, &mut texts, &mut icon_colors);
+        }
+        out.drop_without_applying_deltas();
+        if icon_colors.contains(&t.warning) && icon_colors.contains(&t.success) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+
+    assert_eq!(
+        texts
+            .iter()
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .collect::<Vec<_>>(),
+        vec![
+            "Cherry pick commit".to_owned(),
+            "Rebase dev onto this commit".to_owned()
+        ]
+    );
+    assert!(
+        icon_colors.contains(&t.warning),
+        "expected warning tint for conflict icon: {icon_colors:?}"
+    );
+    assert!(
+        icon_colors.contains(&t.success),
+        "expected success tint for clean icon: {icon_colors:?}"
     );
 }
 

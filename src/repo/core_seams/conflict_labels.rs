@@ -1,6 +1,6 @@
 use super::*;
 
-/// How a label beside a menu entry is coloured.
+/// How a conflict indicator beside a menu entry is coloured.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::repo) enum Tone {
     Faint,
@@ -8,28 +8,18 @@ pub(in crate::repo) enum Tone {
     Warn,
 }
 
-/// The few words beside the menu entry of `op`, if any.
-pub(in crate::repo) fn label(op: Op, check: &Check) -> Option<(String, Tone)> {
+/// The status icon beside the menu entry of `op`, if any.
+pub(in crate::repo) fn indicator(op: Op, check: &Check) -> Option<(&'static str, Tone)> {
     match check {
-        Check::Checking => Some((crate::i18n::text("repo-core-0765").to_owned(), Tone::Faint)),
+        Check::Checking => Some(("refresh-cw", Tone::Faint)),
         Check::Unavailable(_) => None,
-        Check::Failed(_) => Some((crate::i18n::text("repo-core-0766").to_owned(), Tone::Faint)),
+        Check::Failed(_) => Some(("circle-alert", Tone::Faint)),
         Check::Done(verdict) => Some(match &verdict.prediction.outcome {
-            Outcome::Clean { changes: false } if op == Op::CherryPick => {
-                (crate::i18n::text("repo-core-0767").to_owned(), Tone::Faint)
+            Outcome::Clean { changes: false } if matches!(op, Op::CherryPick | Op::Merge) => {
+                ("check", Tone::Faint)
             }
-            Outcome::Clean { changes: false } if op == Op::Merge => {
-                (crate::i18n::text("repo-core-0768").to_owned(), Tone::Faint)
-            }
-            Outcome::Clean { .. } => (crate::i18n::text("repo-core-0769").to_owned(), Tone::Good),
-            Outcome::Conflicts { files, .. } => (
-                crate::i18n::message(
-                    "repo-core-0770",
-                    &[("len", files_count(files.len()).to_string().into())],
-                ),
-                Tone::Warn,
-            ),
-            Outcome::Unsure(_) => (crate::i18n::text("repo-core-0771").to_owned(), Tone::Warn),
+            Outcome::Clean { .. } => ("check", Tone::Good),
+            Outcome::Conflicts { .. } | Outcome::Unsure(_) => ("circle-alert", Tone::Warn),
         }),
     }
 }

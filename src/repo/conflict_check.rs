@@ -19,7 +19,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use egui::{Response, RichText, Ui};
+use egui::{Response, Ui};
 
 use super::RepoTab;
 use crate::git::simulate::{self, ConflictFile, Features, Outcome, Prediction};
