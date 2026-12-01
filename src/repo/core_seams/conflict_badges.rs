@@ -52,16 +52,16 @@ impl RepoTab {
         }
         let key = Key::new(op, &self.refs.head, other);
         let check = self.conflict_checks.get(ui.ctx(), &self.path, key);
-        // The entry and its mark on one line: the menu widens for them.
+        // The entry and its status icon on one line.
         let mut button = crate::menu_item::MenuItem::new(text).icon(icon);
-        if let Some((words, tone)) = label(op, &check) {
+        if let Some((badge_icon, tone)) = indicator(op, &check) {
             let t = Tokens::get(ui.ctx());
             let color = match tone {
                 Tone::Faint => t.text_faint,
                 Tone::Good => t.success,
                 Tone::Warn => t.warning,
             };
-            button = button.annotation(RichText::new(words).color(color).small());
+            button = button.annotation_icon(badge_icon, color);
         }
         button
             .show(ui)
