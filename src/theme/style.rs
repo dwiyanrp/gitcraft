@@ -137,9 +137,21 @@ pub fn install_fonts(ctx: &egui::Context) {
 /// Menus and context menus: no border, rows highlighted from edge to edge with room for the
 /// text, a margin only above and below (where the menu's corners are rounded).
 pub fn menu_style(s: &mut egui::Style) {
-    s.spacing.menu_margin = egui::Margin::symmetric(0, 6);
-    s.spacing.button_padding = egui::vec2(16.0, 7.0);
-    s.spacing.item_spacing.y = 0.0;
+    s.spacing.menu_margin = egui::Margin::symmetric(0, 4);
+    s.spacing.button_padding = egui::vec2(10.0, 4.0);
+    s.spacing.item_spacing = egui::vec2(6.0, 0.0);
+    s.spacing.interact_size.y = 20.0;
+    s.spacing.icon_width = 12.0;
+    for (style, size) in [
+        (TextStyle::Body, 11.5),
+        (TextStyle::Button, 11.5),
+        (TextStyle::Small, 9.5),
+        (TextStyle::Monospace, 11.0),
+    ] {
+        if let Some(font) = s.text_styles.get_mut(&style) {
+            font.size = size;
+        }
+    }
     s.visuals.window_stroke = Stroke::NONE;
     // A shade darker than cards on dark themes, with lighter separators.
     let fill = s.visuals.window_fill;
