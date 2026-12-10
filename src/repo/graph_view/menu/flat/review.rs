@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::forge::links::Target;
+use crate::repo::rewrite::RewriteAct;
 use crate::repo::sidebar::remote_short;
 use crate::settings::Settings;
 
@@ -70,10 +71,10 @@ pub(super) fn create_patch_item(
         .show(ui)
         .on_hover_text(crate::i18n::text("repo-core-2629"));
     if response.clicked() {
-        acts.push(Action::SavePatch {
+        acts.push(Action::Rewrite(RewriteAct::SavePatch {
             hash: hash.to_owned(),
             summary: summary.to_owned(),
-        });
+        }));
     }
 }
 

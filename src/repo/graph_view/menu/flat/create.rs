@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::repo::quick_edit::{self, Edit};
+use crate::repo::rewrite::RewriteAct;
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn create_items(
@@ -89,10 +90,10 @@ fn rebase_onto_commit_item(
         label: short.to_owned(),
     });
     if rebase.clicked() {
-        acts.push(Action::AskRebase {
+        acts.push(Action::Rewrite(RewriteAct::AskRebase {
             onto: hash.to_owned(),
             label: format!("Rebase {target} onto {short}"),
-        });
+        }));
     }
 }
 
@@ -159,6 +160,6 @@ fn edit_message_item(tab: &RepoTab, ui: &mut Ui, hash: &str, idle: bool, acts: &
         .show(ui)
         .on_hover_text(crate::i18n::text("repo-core-3176"));
     if response.clicked() {
-        acts.push(Action::EditMessage(hash.to_owned()));
+        acts.push(Action::Rewrite(RewriteAct::EditMessage(hash.to_owned())));
     }
 }
